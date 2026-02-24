@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Diva Study App</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: Arial;
+            background: linear-gradient(to right, #ff9ecf, #ffc3e6);
+            color: white;
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 20px;
+            border: none;
+            margin: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border-radius: 20px;
+            border: none;
+            font-weight: bold;
+            background-color: white;
+            color: #ff4da6;
+            cursor: pointer;
+        }
+
+        #pet {
+            font-size: 70px;
+            transition: transform 0.5s;
+            margin: 20px;
+        }
+
+        #dashboard {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>💖 Diva Study Pet 💖</h1>
+
+<div id="login">
+    <h3>Enter Your Name</h3>
+    <input type="text" id="username" placeholder="Your Name">
+    <button onclick="login()">Enter</button>
+</div>
+
+<div id="dashboard">
+    <h2 id="welcome"></h2>
+    <h3 id="time">00:00</h3>
+    <h3 id="level">Level 1 💕</h3>
+    <div id="pet">🥚</div>
+
+    <button onclick="start()">Start 🎀</button>
+    <button onclick="stop()">Pause 💗</button>
+    <button onclick="reset()">Reset 🌸</button>
+</div>
+
+<script>
+let currentUser = "";
+let seconds = 0;
+let minutes = 0;
+let timer = null;
+let size = 1;
+let totalStudySeconds = 0;
+
+function login() {
+    const name = document.getElementById("username").value.trim();
+    if (!name) return alert("Enter your name 💗");
+
+    currentUser = name;
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("welcome").innerText = 
+        "Hi " + currentUser + "! This is Diva 💖";
+
+    loadUserData();
+}
+
+function loadUserData() {
+    totalStudySeconds = localStorage.getItem(currentUser)
+        ? parseInt(localStorage.getItem(currentUser))
+        : 0;
+
+    updateEvolution();
+}
+
+function updateTime() {
+    let m = minutes < 10 ? "0" + minutes : minutes;
+    let s = seconds < 10 ? "0" + seconds : seconds;
+    document.getElementById("time").innerText = m + ":" + s;
+}
+
+function growPet() {
+    size += 0.02;
+    document.getElementById("pet").style.transform =
+        "scale(" + size + ")";
+}
+
+function updateEvolution() {
+    let pet = document.getElementById("pet");
+    let level = document.getElementById("level");
+
+    if (totalStudySeconds >= 600 && totalStudySeconds < 1200) {
+        pet.innerText = "🐣";
+        level.innerText = "Level 2 💖";
+    }
+    else if (totalStudySeconds >= 1200 && totalStudySeconds < 1800) {
+        pet.innerText = "🐥";
+        level.innerText = "Level 3 💗";
+    }
+    else if (totalStudySeconds >= 1800) {
+        pet.innerText = "🐓";
+        level.innerText = "Level 4 🌸";
+    }
+    else {
+        pet.innerText = "🥚";
+        level.innerText = "Level 1 💕";
+    }
+}
+
+function start() {
+    if (timer !== null) return;
+
+    timer = setInterval(() => {
+        seconds++;
+        totalStudySeconds++;
+
+        if (seconds == 60) {
+            seconds = 0;
+            minutes++;
+        }
+
+        localStorage.setItem(currentUser, totalStudySeconds);
+
+        updateTime();
+        growPet();
+        updateEvolution();
+    }, 1000);
+}
+
+function stop() {
+    clearInterval(timer);
+    timer = null;
+}
+
+function reset() {
+    clearInterval(timer);
+    timer = null;
+    seconds = 0;
+    minutes = 0;
+    size = 1;
+    totalStudySeconds = 0;
+    localStorage.setItem(currentUser, 0);
+    document.getElementById("pet").style.transform = "scale(1)";
+    updateTime();
+    updateEvolution();
+}
+</script>
+
+</body>
+</html>
